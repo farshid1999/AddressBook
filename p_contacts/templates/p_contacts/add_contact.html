@@ -1,0 +1,60 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+{% block style %}
+    <style>
+        .img {
+            cursor: pointer;
+        }
+    </style>
+{% endblock %}
+{% block content %}
+    <div class="container d-flex flex-wrap col-auto justify-content-center align-items-center mt-5">
+        <div class="col-md-4 col-8 container">
+            <img id="avatar" class="img rounded-pill" src="{% static 'img/d_avatar.jpg' %}" alt="">
+        </div>
+        <div class="col-md-7 col-12 container">
+            <form action="" method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="contact d-flex justify-content-between">
+                    <div>Name:{{ form_contact.name }}</div>
+                    <div>Email:{{ form_contact.email }}</div>
+                    <div>Phone:{{ form_phone.phone }}</div>
+                </div>
+                <div class="contact d-flex justify-content-between">
+                    <div class="d-flex">
+                        <div class="w-75 ">Country:{{ form_country.country }}</div>
+                        <div class="w-25 mx-1">Code:{{ form_country.code }}</div>
+                    </div>
+                    <div>
+                        City:{{ form_city.city }}
+                    </div>
+
+                </div>
+                Address:{{ form_address.address }}
+
+                <div id="contactModal" class="modal fade">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-body">
+                                {{ form_contact.avatar}}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn btn-outline-info w-100 mt-3" type="submit">Submit</button>
+            </form>
+        </div>
+
+    </div>
+
+{% endblock %}
+
+{% block javascript %}
+    <script>
+        $(document).ready(function () {
+            $('#avatar').on('click', function () {
+                $('#contactModal').modal('show');
+            });
+        });
+    </script>
+{% endblock %}

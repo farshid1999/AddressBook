@@ -1,0 +1,40 @@
+<!-- user_panel.html -->
+{% extends "layout/base.html" %}
+{% load static %}
+
+{% block title %}User Panel{% endblock %}
+{% block style %}
+<style>
+.container-form {
+    background-color: #2f3460;
+    border-radius: 30px;
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <!-- Left Side: Description -->
+        <div class="col-md-6">
+            <h2>Welcome to Address Book</h2>
+            <p>
+                Address Book helps you manage your contacts efficiently. You can add, edit,
+                and delete contacts, and keep track of essential information all in one place.
+                Stay organized and never lose an important contact again.
+            </p>
+        </div>
+
+        <!-- Right Side: User Form -->
+        <div class="col-md-6">
+            <div class="card p-4 container-form">
+                <h4 class="text-center">User Information</h4>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn btn-primary w-100">Update Profile</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

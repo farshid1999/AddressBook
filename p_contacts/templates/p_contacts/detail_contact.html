@@ -1,0 +1,337 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block style %}
+    <style>
+        .contact-detail {
+            max-width: 1200px;
+        {#min-width: 600px;#} margin: auto;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 20px;
+            color: white;
+        }
+
+        .contact-detail img {
+            display: block;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 15px;
+        }
+
+        .detail-item {
+            margin-bottom: 10px;
+            padding: 10px;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 5px;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="container my-5">
+        <div class="contact-detail">
+
+            <img id="avatar" style="cursor: pointer" class="pointer-event" src="
+                    {% if contact.avatar %}{{ contact.avatar.url }}{% else %}{% static 'img/d_avatar.jpg' %}{% endif %}"
+                 alt="Avatar">
+
+            <!-- Edit Name -->
+            <div class="detail-item position-relative">
+                <strong>Name:</strong>
+                <a class="btn btn-primary text-decoration-none" href=""
+                   id="edit-name">{{ contact.name }}</a>
+                <div class="d-none mt-2" id="name-edit">
+                    <form action="{% url 'modify_contact_name' contact.id %}" method="post"
+                          enctype="multipart/form-data">
+                        {% csrf_token %}
+                        {{ form.name }}
+                        <button type="submit" class="btn btn-primary mt-1">Modify</button>
+                    </form>
+                </div>
+            </div>
+
+            <!--Edit Email-->
+            <div class="detail-item position-relative">
+                <strong>Email:</strong>
+                <button class="btn btn-group">
+                    <a class="btn btn-danger text-decoration-none" href="">{{ contact.email }}</a>
+                    <div class="dropdown">
+                        <a href="" class="btn btn-danger dropdown-toggle" data-bs-toggle="dropdown"
+                           type="button"></a>
+                        <div class="dropdown-menu ">
+                            <a href="" id="edit-email" class="dropdown-item text-white">Modify</a>
+                            <a href="" class="dropdown-item text-white">Delete</a>
+                        </div>
+                    </div>
+                </button>
+                <div class="d-none mt-2" id="email-edit">
+                    <form action="{% url 'modify_contact_email' contact.id %}" method="post"
+                          enctype="multipart/form-data">
+                        {% csrf_token %}
+                        {{ form.email }}
+                        <button type="submit" class="btn btn-primary mt-1">Modify</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Edit Phone -->
+            <div class="detail-item position-relative">
+                <strong>Phones:</strong>
+                {% for phone in contact.phone.all %}
+                    <button class="btn btn-group">
+                        <a class="btn btn-secondary text-white text-decoration-none" href="">{{ phone }}</a>
+                        <div class="dropdown">
+                            <a href="" class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown"
+                               type="button"></a>
+                            <div class="dropdown-menu ">
+                                <a href="" id="phone-{{ phone.id }}" class="dropdown-item text-white">Modify</a>
+                                <a href="{% url 'delete_contact_phone' contact.id phone.id %}"
+                                   class="dropdown-item text-white">Delete</a>
+                            </div>
+                        </div>
+                    </button>
+                {% endfor %}
+                {% for phone in contact.phone.all %}
+                    <div class="d-none mt-2" id="phone-edit-{{ phone.id }}">
+                        <form action="{% url 'modify_contact_phone' contact.id phone.id %}" method="post"
+                              enctype="multipart/form-data">
+                            {% csrf_token %}
+                            {{ form.phone }}
+                            <button type="submit" class="btn btn-primary mt-1">Modify</button>
+                        </form>
+                    </div>
+                {% endfor %}
+                <div id="add-phone-btn" class="badge btn btn-outline-success float-end">Add</div>
+                <div class="d-none mt-2" id="add-phone-form">
+                    <form action="{% url 'add_contact_phone' contact.id %}" method="post"
+                          enctype="multipart/form-data">
+                        {% csrf_token %}
+                        {{ form.phone }}
+                        <button type="submit" class="btn btn-primary mt-1">Add</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Edit Country -->
+            <div class="detail-item position-relative">
+                <strong>Country:</strong>
+                {% for country in contact.country.all %}
+                    <button class="btn-group btn">
+                        <a class="btn btn-outline-info text-decoration-none" href="">{{ country }}</a>
+                        <div class="dropdown">
+                            <a href="" class="btn btn-outline-info dropdown-toggle" data-bs-toggle="dropdown"
+                               type="button"></a>
+                            <div class="dropdown-menu ">
+                                <a href="" id="country-{{ country.id }}" class="dropdown-item text-white">Modify</a>
+                                <a href="{% url 'delete_contact_county' contact.id country.id %}"
+                                   class="dropdown-item text-white">Delete</a>
+                            </div>
+                        </div>
+                    </button>
+
+                {% endfor %}
+                {% for country in contact.country.all %}
+                    <div class="d-none mt-2" id="country-edit-{{ country.id }}">
+                        <form action="{% url 'modify_contact_country' contact.id country.id %}" method="post"
+                              enctype="multipart/form-data">
+                            {% csrf_token %}
+                            {{ form.country }}
+                            <button type="submit" class="btn btn-primary mt-1">Modify</button>
+                        </form>
+                    </div>
+                {% endfor %}
+                <div id="add-country-btn" class="badge btn btn-outline-success float-end">Add
+                </div>
+                <div class="d-none mt-2" id="add-country-form">
+                    <form action="{% url 'add_contact_country' contact.id %}" method="post"
+                          enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="d-flex">
+                            <div>Country:{{ form.country }}</div>
+                            <div class="mx-3">Code:{{ form.code }}</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary mt-1">Add</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Edit City -->
+            <div class="detail-item position-relative">
+                <strong>City:</strong>
+                {% for city in contact.city.all %}
+                    <button class="btn-group btn">
+                        <a class="btn btn-outline-info text-decoration-none" href="">{{ city }}</a>
+                        <div class="dropdown">
+                            <a href="" class="btn btn-outline-info dropdown-toggle" data-bs-toggle="dropdown"
+                               type="button"></a>
+                            <div class="dropdown-menu ">
+                                <a href="" id="city-{{ city.id }}" class="dropdown-item text-white">Modify</a>
+                                <a href="{% url 'delete_contact_city' contact.id city.id %}"
+                                   class="dropdown-item text-white">Delete</a>
+                            </div>
+                        </div>
+                    </button>
+
+                {% endfor %}
+                {% for city in contact.city.all %}
+                    <div class="d-none mt-2" id="city-edit-{{ city.id }}">
+                        <form action="{% url 'modify_contact_city' contact.id city.id %}" method="post"
+                              enctype="multipart/form-data">
+                            {% csrf_token %}
+                            {{ form.city }}
+                            <button type="submit" class="btn btn-primary mt-1">Modify</button>
+                        </form>
+                    </div>
+                {% endfor %}
+                <div id="add-city-btn" class="badge btn btn-outline-success float-end">Add
+                </div>
+                <div class="d-none mt-2" id="add-city-form">
+                    <form action="{% url 'add_contact_city' contact.id %}" method="post"
+                          enctype="multipart/form-data">
+                        {% csrf_token %}
+                        {{ form.city }}
+                        <button type="submit" class="btn btn-primary mt-1">Add</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Edit Address -->
+            <div class="detail-item position-relative">
+                <strong>Address:</strong>
+                {% for address in contact.address.all %}
+                    <button class="btn-group btn">
+                        <a class="btn btn-outline-warning text-decoration-none" href=""
+                        >{{ address }}</a>
+                        <div class="dropdown">
+                            <a href="" class="btn btn-outline-warning dropdown-toggle" data-bs-toggle="dropdown"
+                               type="button"></a>
+                            <div class="dropdown-menu ">
+                                <a href="" id="address-{{ address.id }}" class="dropdown-item text-white">Modify</a>
+                                <a href="{% url 'delete_contact_address' contact.id address.id %}"
+                                   class="dropdown-item text-white">Delete</a>
+                            </div>
+                        </div>
+                    </button>
+
+                {% endfor %}
+                {% for address in contact.address.all %}
+                    <div class="d-none mt-2" id="address-edit-{{ address.id }}">
+                        <form action="{% url 'modify_contact_address' contact.id address.id %}" method="post"
+                              enctype="multipart/form-data">
+                            {% csrf_token %}
+                            {{ form.address }}
+                            <button type="submit" class="btn btn-primary mt-1">Modify</button>
+                        </form>
+                    </div>
+                {% endfor %}
+                <div id="add-address-btn" id="add-address-btn" class="badge btn btn-outline-success float-end">Add
+                </div>
+                <div class="d-none mt-2" id="add-address-form">
+                    <form action="{% url 'add_contact_address' contact.id %}" method="post"
+                          enctype="multipart/form-data">
+                        {% csrf_token %}
+                        {{ form.address }}
+                        <button type="submit" class="btn btn-primary mt-1">Add</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Created Date -->
+            <div class="detail-item"><strong>Created Date:</strong> {{ contact.creat_date|date:"l, d F Y" }}</div>
+
+            <!-- Edit and Delete Buttons -->
+            <div class="text-center mt-3 d-flex justify-content-between">
+                <a href="{% url 'delete_contact' contact.id %}" class="btn btn-danger w-25">Delete</a>
+            </div>
+
+
+        </div>
+        <div id="contactModal" class="modal fade">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-body">
+                        <form action="{% url 'modify_contact_avatar' contact.id %}" method="post" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            {{ form.avatar }}
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn-primary btn">Send</button>
+                    </div>
+                        </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascript %}
+    <script>
+        $(document).ready(function () {
+            $('#avatar').on('click', function () {
+                $('#contactModal').modal('show')
+            })
+
+            // Toggle visibility for each field's edit form
+            $('#edit-name').on('click', function (e) {
+                e.preventDefault();
+                $('#name-edit').toggleClass('d-none');
+            });
+            $('#edit-email').on('click', function (e) {
+                e.preventDefault();
+                $('#email-edit').toggleClass('d-none');
+            });
+            {% for phone in contact.phone.all %}
+                $('#phone-{{phone.id}}').on('click', function (e) {
+                    e.preventDefault();
+                    $('#phone-edit-{{ phone.id }}').toggleClass('d-none');
+                });
+            {% endfor %}
+
+            {% for country in contact.country.all %}
+                $('#country-{{ country.id }}').on('click', function (e) {
+                    e.preventDefault();
+                    $('#country-edit-{{ country.id }}').toggleClass('d-none');
+                });
+            {% endfor %}
+
+            {% for city in contact.city.all %}
+                $('#city-{{ city.id }}').on('click', function (e) {
+                    e.preventDefault();
+                    $('#city-edit-{{ city.id }}').toggleClass('d-none');
+                });
+            {% endfor %}
+
+            {% for address in contact.address.all %}
+                $('#address-{{ address.id }}').on('click', function (e) {
+                    e.preventDefault();
+                    $('#address-edit-{{ address.id }}').toggleClass('d-none');
+                });
+            {% endfor %}
+
+            $("#add-phone-btn").on('click', function (e) {
+                e.preventDefault()
+                $("#add-phone-form").toggleClass('d-none')
+            })
+            $("#add-country-btn").on('click', function (e) {
+                e.preventDefault()
+                $("#add-country-form").toggleClass('d-none')
+            })
+            $("#add-city-btn").on('click', function (e) {
+                e.preventDefault()
+                $("#add-city-form").toggleClass('d-none')
+            })
+            $("#add-address-btn").on('click', function (e) {
+                e.preventDefault()
+                $("#add-address-form").toggleClass('d-none')
+            })
+
+        });
+    </script>
+{% endblock %}
+

@@ -1,0 +1,31 @@
+body {
+    background: linear-gradient(to right, #1a1a2e, #16213e);
+    color: #ffffff;
+    font-family: 'Roboto', sans-serif;
+}
+
+* {
+    transition: all 0.5s ease;
+}
+/* تنظیمات کلی اسکرول */
+*::-webkit-scrollbar {
+    width: 10px; /* پهنای اسکرول‌بار */
+}
+
+/* استایل نوار اسکرول */
+*::-webkit-scrollbar-thumb {
+    background: rgba(10, 10, 60, 0.8); /* رنگ سورمه‌ای پررنگ */
+    border-radius: 10px; /* گرد کردن گوشه‌ها */
+    border: 2px solid rgba(255, 255, 255, 0.3); /* حاشیه سفید نیمه‌شفاف */
+}
+
+/* تغییر رنگ در هنگام هاور */
+*::-webkit-scrollbar-thumb:hover {
+    background: rgba(20, 20, 100, 0.9);
+}
+
+/* تغییر پس‌زمینه‌ی مسیر اسکرول */
+*::-webkit-scrollbar-track {
+    background: rgba(5, 5, 30, 0.6); /* پس‌زمینه‌ی سورمه‌ای کم‌رنگ */
+    border-radius: 10px;
+}

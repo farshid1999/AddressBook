@@ -1,0 +1,31 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Address Book|{% block title %}{% endblock %}</title>
+    <link href="{% static 'css/bootstrap.css' %}" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/header_components.css' %}">
+    {% block head_reference %}{% endblock %}
+    {% block style %}{% endblock %}
+</head>
+<body>
+{% include 'layout/header_components.html' %}
+{% block header_components %}{% endblock %}
+
+{% block content %}{% endblock %}
+
+{% block footer_components %}{% endblock %}
+
+{% include 'layout/footer_components.html' %}
+
+
+<script src="{% static 'js/jquery.js' %}"></script>
+<script src="{% static 'js/bootstrap.js' %}"></script>
+
+{% block footer_refrence %}{% endblock %}
+
+{% block javascript %}{% endblock %}
+</body>
+</html>

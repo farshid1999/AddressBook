@@ -1,0 +1,22 @@
+{% for contact in contacts %}
+    <div class="contact">
+        <img src="{{ contact.avatar.url }}"
+             alt="Avatar" class="contact-avatar">
+        <div class="contact-info">
+            <span class="name">{{ contact.name }}</span>
+            <span class="phone">
+                            {% for phone in contact.phone.all %}
+                                {{ phone.phone }}{% if not forloop.last %} ● {% endif %}
+                            {% empty %}
+                                No Phone
+                            {% endfor %}
+                        </span>
+            <span class="email">{{ contact.email }}</span>
+        </div>
+        <div class="operations">
+            <a href="{% url 'modify_contact' contact.id %}" class="btn btn-primary btn-sm">Edit</a>
+            <a href="{% url 'delete_contact' contact.id %}" class="btn btn-danger btn-sm">Delete</a>
+        </div>
+        <span class="created-date">{{ contact.creat_date|date:"l, d F Y" }}</span>
+    </div>
+{% endfor %}

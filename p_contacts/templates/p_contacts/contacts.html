@@ -1,0 +1,191 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+{% block style %}
+    <style>
+        .parent {
+            height: auto;
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+
+        .menu {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 15px;
+        }
+
+        .search-box {
+            margin-bottom: 15px;
+        }
+
+        .filter-section {
+            margin-top: 20px;
+        }
+
+        .contacts {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+            height: 550px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        .contact {
+            background-color: #6c757d;
+            border-radius: 10px;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .contact-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            flex-grow: 1;
+        }
+
+        .operations {
+            display: flex;
+            gap: 10px;
+            position: absolute;
+            bottom: 5px;
+            right: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .parent {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .contacts, .menu {
+                width: 100%;
+            }
+        }
+
+        .created-date {
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            font-size: 0.85rem;
+            color: #f8f9fa;
+        }
+
+    </style>
+{% endblock %}
+{% block content %}
+    <div class="parent container">
+        <div class="col-lg-4 col-md-3 col-12 menu mt-5 order-0 order-md-1">
+
+            <div class="search-box">
+                <form action="" method="post">
+                    {% csrf_token %}
+                    <input type="text" id="s_name_email" class="form-control" placeholder="Search...">
+                </form>
+            </div>
+            <hr>
+            <div class="filter-section">
+                    <label class="form-label">Created Date Between</label>
+
+                    <form action="" class="d-flex flex-column align-items-around" method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-between">
+                            <input type="date" id="start_date" class="form-control" style="width: 150px">
+                            _
+                            <input type="date" id="end_date" class="form-control" style="width: 150px">
+                        </div>
+                        <button class="btn btn-primary mt-3" id="search-date">Search</button>
+                    </form>
+            </div>
+        </div>
+
+        <div class="col-lg-7 col-md-8 col-12 contacts mt-5 order-1 order-md-0" id="contacts-list">
+            {% include 'p_contacts/partials/contacts_p.html' %}
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascript %}
+    <script>
+        $(document).ready(function () {
+            $("#search-date").on('click',function (event) {
+                event.preventDefault()
+                var start_date = $("#start_date").val()
+                var end_date = $("#end_date").val()
+                console.log(start_date)
+                if (start_date && end_date){
+                    $.ajax({
+                        url:"{% url 'search_date' %}",
+                        type: "POST",
+                        data: {
+                            "start_date":start_date,
+                            "end_date":end_date,
+                            "csrfmiddlewaretoken":$("input[name=csrfmiddlewaretoken]").val()
+                        },
+                        success:function (response){
+                            if (response.success) {
+                            $("#contacts-list").html(response.html);
+                        } else {
+                            alert("No result");
+                        }
+                        },
+                        error:function (xhr){
+                            try {
+                            var errormessage = xhr.responseJSON.message || "Failed";
+                            alert(errormessage);
+                        } catch (e) {
+                            alert("Unknown Error");
+                        }
+                        }
+                    })
+                }
+            })
+            $("#s_name_email").on("keyup", function (event) {
+                event.preventDefault()
+                var name_email = $(this).val().trim();
+                $.ajax({
+                    url: "{% url 'search_by_info' %}",
+                    type: "POST",
+                    data: {
+                        "finde": name_email,
+                        "csrfmiddlewaretoken": $("input[name=csrfmiddlewaretoken]").val()
+                    },
+                    success: function (response) {
+                        if (response.success) {
+                            $("#contacts-list").html(response.html);
+                        } else {
+                            alert("No result");
+                        }
+                    },
+                    error: function (xhr) {
+                        try {
+                            var errormessage = xhr.responseJSON.message || "Failed";
+                            alert(errormessage);
+                        } catch (e) {
+                            alert("Unknown Error");
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+{% endblock %}

@@ -1,0 +1,215 @@
+{% extends 'layout/base.html' %}
+{% block style %}
+    <style>
+        input[type=text], input[type=email], input[type=password] {
+            background-color: #2f3460;
+            border: none;
+        }
+
+        input[type=text]:focus, input[type=email]:focus, input[type=password]:focus {
+            background-color: #2f3460;
+            border: none;
+        }
+
+        .country-container {
+            position: relative;
+        }
+
+        .country-dropdown {
+            color: white;
+            background: rgba(25, 25, 112, 0.3);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            width: 300px;
+            height: 200px;
+            overflow-y: scroll;
+            position: absolute;
+            display: none;
+        }
+
+        .country-container:focus-within .country-dropdown {
+            display: block;
+        }
+
+        .country-ul li {
+            width: 100%;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .country-ul li:hover {
+            background-color: #2f3460;
+            cursor: pointer;
+        }
+
+        .city-container {
+            position: relative;
+        }
+
+        .city-dropdown {
+            color: white;
+            background: rgba(25, 25, 112, 0.3);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            width: 300px;
+            height: 200px;
+            overflow-y: scroll;
+            position: absolute;
+            display: none;
+        }
+
+        .city-container:focus-within .city-dropdown {
+            display: block;
+        }
+
+        .city-ul li {
+            width: 100%;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .city-ul li:hover {
+            background-color: #2f3460;
+            cursor: pointer;
+        }
+
+    </style>
+{% endblock %}
+{% block content %}
+    <div class="mt-5 container">
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            <h2>Register</h2>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="first_name" class="form-label">First Name</label>
+                    <input type="text" class="form-control" id="first_name" name="first_name" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="last_name" class="form-label">Last Name</label>
+                    <input type="text" class="form-control" id="last_name" name="last_name" required>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" class="form-control" id="email" name="email" required>
+            </div>
+            <div class="mb-3">
+                <label for="phone" class="form-label">Phone Number</label>
+                <input type="text" class="form-control" id="phone" name="phone" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="username" class="form-label">Username</label>
+                <input type="text" class="form-control" id="username" name="username" required>
+            </div>
+
+{#            <div class="row">#}
+{#                <div class="col-md-6 mb-3 country-container">#}
+{#                    <label for="country" class="form-label">Country</label>#}
+{#                    <input type="text" class="form-control" id="country" name="country" required>#}
+{#                    <ul id="country-contents" class="country-ul country-dropdown list-unstyled"></ul>#}
+{#                </div>#}
+{#                <div class="col-md-6 mb-3 city-container">#}
+{#                    <label for="last_name" class="form-label">City</label>#}
+{#                    <input type="text" class="form-control" id="city" name="city" required>#}
+{#                    <ul id="country-contents" class="city-ul city-dropdown list-unstyled"></ul>#}
+{##}
+{#                </div>#}
+{#            </div>#}
+
+            <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" class="form-control" id="password" name="password" required>
+                <ul id="country-contents" class="country-ul country-dropdown list-unstyled"></ul>
+            </div>
+            <div class="mb-3">
+                <label for="confirm_password" class="form-label">Confirm Password</label>
+                <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Register</button>
+        </form>
+
+    </div>
+{% endblock %}
+
+{% block javascript %}
+    <script>
+        $(document).ready(function () {
+
+            $('#country').on('input', function () {
+                var country = $('#country').val().trim();
+                if (country) {
+                    $.ajax({
+                        url: "{% url 'show_country' %}",
+                        type: "POST",
+                        data: {
+                            'country': country,
+                            'csrfmiddlewaretoken': $('input[name="csrfmiddlewaretoken"]').val()
+                        },
+                        success: function (response) {
+                            $('#country-contents').empty();
+                            var i = 1
+                            for (var c of response.countries) {
+                                $('#country-contents').append("<li id='country-" + i + "'>" + c + "</li>");
+                                i += 1
+                            }
+                        },
+                        error: function (error) {
+                            console.log('Error:', error);
+                        }
+                    });
+                }
+            });
+
+            $('#city').on('input', function () {
+                var city = $('#city').val().trim();
+                if (city) {
+                    $.ajax({
+                        url: "{% url 'show_city' %}",
+                        type: "POST",
+                        data: {
+                            'city': city,
+                            'csrfmiddlewaretoken': $('input[name="csrfmiddlewaretoken"]').val()
+                        },
+                        success: function (response) {
+                            $('#city-contents').empty();
+                            var i = 1
+                            for (var c of response.cities) {
+                                $('#city-contents').append("<li id='city-" + i + "'>" + c + "</li>");
+                                i += 1
+
+                            }
+                        },
+                        error: function (error) {
+                            console.log('Error:', error);
+                        }
+                    });
+                }
+            });
+
+
+            $(".auth-form").submit(function (event) {
+                event.preventDefault();
+
+                $.ajax({
+                    url: "{% url 'register' %}",
+                    type: "POST",
+                    data: $(this).serialize(),
+                    success: function (response) {
+                        if (response.success) {
+                            window.location.href = response.redirect_url;
+                        }
+                    },
+                    error: function (xhr) {
+                        var errorMessage = xhr.responseJSON.message || "Registration failed";
+                        alert(errorMessage);
+                    }
+                });
+            });
+        });
+
+    </script>
+{% endblock %}
